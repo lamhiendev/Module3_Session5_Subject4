@@ -1,10 +1,7 @@
 package com.github.hienlamdev.subject1.controller;
 
 
-import com.github.hienlamdev.subject1.dto.response.ApiResponse;
-import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
-import com.github.hienlamdev.subject1.dto.response.CourseResponse;
-import com.github.hienlamdev.subject1.dto.response.PageResponse;
+import com.github.hienlamdev.subject1.dto.response.*;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.model.CourseStatus;
 import com.github.hienlamdev.subject1.service.CourseService;
@@ -28,13 +25,13 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getPagedCourses(
+    public ResponseEntity<ApiResponse<PageResponse<CourseResponseV2>>> getPagedCourses(
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(required = false) String sortBy,
             @RequestParam(defaultValue = "ACTIVE") CourseStatus status,
             @RequestParam Sort.Direction direction) {
-        PageResponse<CourseResponse> courses = courseService.getPagedCoursesByStatus(page, size, sortBy, direction, status);
+        PageResponse<CourseResponseV2> courses = courseService.getPageCoursesV2(page, size, sortBy, direction, status);
         return ResponseEntity.ok(new ApiResponse<>(true, "Courses retrieved successfully", courses));
     }
 

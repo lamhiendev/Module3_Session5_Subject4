@@ -16,5 +16,6 @@ public class CourseResponse {
     private String title;
     private CourseStatus status;
 
-    private Instructor instructor;
+    private String instructorName;
+    private String instructorEmail;
 }

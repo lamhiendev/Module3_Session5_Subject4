@@ -2,6 +2,7 @@ package com.github.hienlamdev.subject1.service;
 
 import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
 import com.github.hienlamdev.subject1.dto.response.CourseResponse;
+import com.github.hienlamdev.subject1.dto.response.CourseResponseV2;
 import com.github.hienlamdev.subject1.dto.response.PageResponse;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.model.CourseStatus;
@@ -86,13 +87,14 @@ public class CourseService {
                 .status(course.getStatus())
                 .build();
         if(course.getInstructor() != null){
-            response.setInstructor(course.getInstructor());
+           response.setInstructorName(course.getInstructor().getName());
+           response.setInstructorEmail(course.getInstructor().getEmail());
         }
         return response;
     }
 
-    private PageResponse<CourseResponse> mapToPageResponse(Page<CourseResponse> courseResponsePage) {
-        PageResponse<CourseResponse> pageResponse = PageResponse.<CourseResponse>builder()
+    private <T>PageResponse<T> mapToPageResponse(Page<T> courseResponsePage) {
+        PageResponse<T> pageResponse = PageResponse.<T>builder()
                 .items(courseResponsePage.getContent())
                 .page(courseResponsePage.getNumber())
                 .size(courseResponsePage.getSize())
@@ -118,6 +120,22 @@ public class CourseService {
         Page<Course> coursePage = courseRepository.findByStatus(status, pageable);
 
         Page<CourseResponse> courseResponsePage = coursePage.map(this::mapToCourseResponse);
+
+        return mapToPageResponse(courseResponsePage);
+    }
+
+    public PageResponse<CourseResponseV2> getPageCoursesV2(int page, int size, String sortBy, Sort.Direction direction, CourseStatus status) {
+        if(page < 0){
+            page = 0;
+        }
+        if(sortBy == null){
+            sortBy = "id";
+        }
+        Sort.Direction sortDirection = (direction != null) ? direction : Sort.Direction.ASC;
+        Sort sort = Sort.by(sortDirection, sortBy);
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<CourseResponseV2> courseResponsePage = courseRepository.findAllByStatusV2(status,pageable);
 
         return mapToPageResponse(courseResponsePage);
     }
