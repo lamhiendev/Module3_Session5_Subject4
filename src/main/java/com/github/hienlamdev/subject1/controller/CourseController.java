@@ -4,6 +4,7 @@ package com.github.hienlamdev.subject1.controller;
 import com.github.hienlamdev.subject1.dto.response.ApiResponse;
 import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
 import com.github.hienlamdev.subject1.dto.response.CourseResponse;
+import com.github.hienlamdev.subject1.dto.response.PageResponse;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.service.CourseService;
 import org.springframework.data.domain.Page;
@@ -25,12 +26,12 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getPagedCourses(
+    public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getPagedCourses(
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(required = false) String sortBy,
             @RequestParam Sort.Direction direction) {
-        Page<CourseResponse> courses = courseService.getPagedCourses(page, size, sortBy, direction);
+        PageResponse<CourseResponse> courses = courseService.getPagedCourses(page, size, sortBy, direction);
         return ResponseEntity.ok(new ApiResponse<>(true, "Courses retrieved successfully", courses));
     }
 //    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {

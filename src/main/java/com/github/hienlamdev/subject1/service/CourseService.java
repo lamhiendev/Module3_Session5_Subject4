@@ -2,6 +2,7 @@ package com.github.hienlamdev.subject1.service;
 
 import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
 import com.github.hienlamdev.subject1.dto.response.CourseResponse;
+import com.github.hienlamdev.subject1.dto.response.PageResponse;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.model.Instructor;
 import com.github.hienlamdev.subject1.repository.CourseRepository;
@@ -59,7 +60,7 @@ public class CourseService {
         return deleted;
     }
 
-    public Page<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
+    public PageResponse<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
         if(page < 0){
             page = 0;
         }
@@ -71,7 +72,10 @@ public class CourseService {
         Pageable pageable = PageRequest.of(page, size, sort);
 
         Page<Course> coursePage = courseRepository.findAll(pageable);
-        return coursePage.map(this::mapToCourseResponse);
+
+        Page<CourseResponse> courseResponsePage = coursePage.map(this::mapToCourseResponse);
+
+        return mapToPageResponse(courseResponsePage);
     }
 
     private CourseResponse mapToCourseResponse(Course course) {
@@ -85,5 +89,16 @@ public class CourseService {
             response.setInstructorName(course.getInstructor().getName());
         }
         return response;
+    }
+
+    private PageResponse<CourseResponse> mapToPageResponse(Page<CourseResponse> courseResponsePage) {
+        return PageResponse.<CourseResponse>builder()
+                .items(courseResponsePage.getContent())
+                .page(courseResponsePage.getNumber())
+                .size(courseResponsePage.getSize())
+                .totalItems(courseResponsePage.getTotalElements())
+                .totalPages(courseResponsePage.getTotalPages())
+                .isLast(courseResponsePage.isLast())
+                .build();
     }
 }
