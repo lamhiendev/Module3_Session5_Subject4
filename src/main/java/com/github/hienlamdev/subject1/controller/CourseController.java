@@ -6,9 +6,11 @@ import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
 import com.github.hienlamdev.subject1.dto.response.CourseResponse;
 import com.github.hienlamdev.subject1.dto.response.PageResponse;
 import com.github.hienlamdev.subject1.model.Course;
+import com.github.hienlamdev.subject1.model.CourseStatus;
 import com.github.hienlamdev.subject1.service.CourseService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,10 +32,12 @@ public class CourseController {
             @RequestParam int page,
             @RequestParam int size,
             @RequestParam(required = false) String sortBy,
+            @RequestParam(defaultValue = "ACTIVE") CourseStatus status,
             @RequestParam Sort.Direction direction) {
-        PageResponse<CourseResponse> courses = courseService.getPagedCourses(page, size, sortBy, direction);
+        PageResponse<CourseResponse> courses = courseService.getPagedCoursesByStatus(page, size, sortBy, direction, status);
         return ResponseEntity.ok(new ApiResponse<>(true, "Courses retrieved successfully", courses));
     }
+
 //    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
 //        List<Course> courses = courseService.getAllCourses();
 //        ApiResponse<List<Course>> response = new ApiResponse<>(true, "Courses retrieved successfully", courses);
