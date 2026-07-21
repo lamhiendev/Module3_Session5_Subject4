@@ -22,6 +22,7 @@ public class Course {
     @Column(name = "title")
     private String title;
     @Column(name = "status")
+    @Enumerated(EnumType.STRING)
     private CourseStatus status;
     @ManyToOne
     @JoinColumn(name = "instructor_id")

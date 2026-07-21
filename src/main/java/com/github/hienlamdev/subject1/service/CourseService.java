@@ -1,14 +1,21 @@
 package com.github.hienlamdev.subject1.service;
 
 import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
+import com.github.hienlamdev.subject1.dto.response.CourseResponse;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.model.Instructor;
 import com.github.hienlamdev.subject1.repository.CourseRepository;
 import com.github.hienlamdev.subject1.repository.InstructorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
+import static ch.qos.logback.core.joran.JoranConstants.NULL;
 
 @Service
 public class CourseService {
@@ -50,5 +57,33 @@ public class CourseService {
         Course deleted = courseRepository.findById(id).orElseThrow(() -> new RuntimeException("Course not found"));
         courseRepository.deleteById(id);
         return deleted;
+    }
+
+    public Page<CourseResponse> getPagedCourses(int page, int size, String sortBy, Sort.Direction direction) {
+        if(page < 0){
+            page = 0;
+        }
+        if(sortBy == NULL){
+            sortBy = "id";
+        }
+        Sort.Direction sortDirection = (direction != null) ? direction : Sort.Direction.ASC;
+        Sort sort = Sort.by(sortDirection, sortBy);
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<Course> coursePage = courseRepository.findAll(pageable);
+        return coursePage.map(this::mapToCourseResponse);
+    }
+
+    private CourseResponse mapToCourseResponse(Course course) {
+        CourseResponse response = CourseResponse.builder()
+                .id(course.getId())
+                .title(course.getTitle())
+                .status(course.getStatus())
+                .build();
+        if(course.getInstructor() != null){
+            response.setInstructorId(course.getInstructor().getId());
+            response.setInstructorName(course.getInstructor().getName());
+        }
+        return response;
     }
 }

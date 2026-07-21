@@ -3,8 +3,11 @@ package com.github.hienlamdev.subject1.controller;
 
 import com.github.hienlamdev.subject1.dto.response.ApiResponse;
 import com.github.hienlamdev.subject1.dto.response.CourseCreateRequest;
+import com.github.hienlamdev.subject1.dto.response.CourseResponse;
 import com.github.hienlamdev.subject1.model.Course;
 import com.github.hienlamdev.subject1.service.CourseService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,11 +25,19 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
-        List<Course> courses = courseService.getAllCourses();
-        ApiResponse<List<Course>> response = new ApiResponse<>(true, "Courses retrieved successfully", courses);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<ApiResponse<Page<CourseResponse>>> getPagedCourses(
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam Sort.Direction direction) {
+        Page<CourseResponse> courses = courseService.getPagedCourses(page, size, sortBy, direction);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Courses retrieved successfully", courses));
     }
+//    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
+//        List<Course> courses = courseService.getAllCourses();
+//        ApiResponse<List<Course>> response = new ApiResponse<>(true, "Courses retrieved successfully", courses);
+//        return ResponseEntity.ok(response);
+//    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Course>> getCourseById(@PathVariable Long id) {
